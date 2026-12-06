@@ -1,0 +1,15 @@
+// =====================================================================
+// PURPOSE: Separate the attacker's database queries from the app's.
+// QUESTION: Which PostgreSQL audit lines on nb-db01 are rare?
+// WHAT TO LOOK FOR: system catalogs, SELECT *, COPY ... TO STDOUT; low counts.
+// =====================================================================
+// Syslog for this hunt (uses RunId_CF, not RunId)
+Syslog
+| where RunId_CF == "is-214-20261024"
+// Only the database server
+| where Computer == "nb-db01"
+// Stack identical messages: routine app queries repeat, attacker ones don't
+| summarize Count = count(), First = min(TimeGenerated), Last = max(TimeGenerated)
+    by ProcessName, SyslogMessage
+// Rarest first
+| order by Count asc

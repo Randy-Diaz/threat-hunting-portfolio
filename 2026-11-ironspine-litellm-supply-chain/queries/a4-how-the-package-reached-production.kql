@@ -1,0 +1,18 @@
+// =====================================================================
+// PURPOSE: Prove how the backdoored package reached nb-app01.
+// QUESTION: Did the runner build, push and deploy an image after the install?
+// WHAT TO LOOK FOR: Build/push/deploy steps after 14:15 that name the image and nb-app01.
+// =====================================================================
+// CI/CD pipeline step records for this hunt
+CICDPipeline_CL
+// Scope to this hunt's data only
+| where RunId == "is-214-20261024"
+// Only the runner
+| where Computer == "nb-cicd01"
+// Steps that build, push or deploy containers
+| where StepName has_any ("build", "push", "docker", "deploy", "image")
+     or StepOutput has_any ("docker", "push", "registry", "image")
+// In the order they happened
+| order by TimeGenerated asc
+// Job, step, status and the output that names the image
+| project TimeGenerated, JobName, StepName, JobStatus, CommitSha, StepOutput

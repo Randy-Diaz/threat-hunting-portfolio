@@ -1,0 +1,20 @@
+// =====================================================================
+// PURPOSE: Tie the attacker's database session to a process on nb-app01.
+// QUESTION: Which process opened the connection that PostgreSQL logged
+//   from port 51200 at 14:28:50?
+// WHAT TO LOOK FOR: LocalPort 51200 and the PID that owns it.
+// =====================================================================
+// Network events for this hunt
+DeviceNetworkEvents_CL
+// Scope to this hunt's data only
+| where RunId == "is-214-20261024"
+// Only the production app server
+| where DeviceName == "nb-app01"
+// Connections to the database port
+| where RemoteIP == "10.7.0.30" and RemotePort == 5432
+// A minute either side of the attacker's session
+| where Timestamp between (datetime(2026-10-24 14:28:00) .. datetime(2026-10-24 14:29:30))
+// Which process, which PID, which local port
+| project Timestamp, InitiatingProcessId, InitiatingProcessFileName,
+          InitiatingProcessFolderPath, LocalPort
+| order by Timestamp asc

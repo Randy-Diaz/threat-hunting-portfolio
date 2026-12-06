@@ -1,0 +1,18 @@
+// =====================================================================
+// PURPOSE: Check visibility before using "no restarts" as evidence.
+// QUESTION: Does the sensor ever record container runtime processes on nb-app01?
+// WHAT TO LOOK FOR: Any rows = the sensor can see the runtime, so the
+//   absence of repeated restarts is real evidence.
+// =====================================================================
+// Process events for this hunt
+DeviceProcessEvents_CL
+// Scope to this hunt's data only
+| where RunId == "is-214-20261024"
+// Only the production app server
+| where DeviceName == "nb-app01"
+// Container runtime or service manager as the child or the parent
+| where FileName has_any ("containerd", "dockerd", "runc", "docker", "systemd")
+     or InitiatingProcessFileName has_any ("containerd", "dockerd", "runc", "docker", "systemd")
+// One row per parent -> child pair, with how often and when
+| summarize Count = count(), First = min(Timestamp), Last = max(Timestamp)
+    by InitiatingProcessFileName, FileName

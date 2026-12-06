@@ -1,0 +1,15 @@
+// =====================================================================
+// PURPOSE: Find the .pth file the backdoored package dropped.
+// QUESTION: On which hosts was litellm_init.pth created, and by what?
+// WHAT TO LOOK FOR: A .pth file created by pip in site-packages.
+// =====================================================================
+// File events for this hunt
+DeviceFileEvents_CL
+// Scope to this hunt's data only
+| where RunId == "is-214-20261024"
+// The backdoor's .pth file, or anything litellm-related
+| where FileName has "litellm_init" or FileName endswith ".pth" or FolderPath has "litellm"
+// Oldest first
+| order by Timestamp asc
+// Which host, which file, where, and which process wrote it
+| project Timestamp, DeviceName, FileName, FolderPath, ActionType, InitiatingProcessFileName
