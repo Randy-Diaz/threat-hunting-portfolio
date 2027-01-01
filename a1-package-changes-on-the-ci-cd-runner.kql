@@ -1,0 +1,16 @@
+// =====================================================================
+// PURPOSE: Find what the pipeline installed or upgraded, and when.
+// QUESTION: Which package versions changed on nb-cicd01, and who installed them?
+// WHAT TO LOOK FOR: litellm moving to 1.82.7/1.82.8; InstalledBy showing automation.
+// =====================================================================
+// Package install records for this hunt
+PackageAudit_CL
+// Scope to this hunt's data only
+| where RunId == "is-214-20261024"
+// Only the CI/CD runner
+| where Computer == "nb-cicd01"
+// Sort chronologically before projecting
+| order by TimeGenerated asc
+// Columns that tell the install story
+| project TimeGenerated, PackageName, PreviousVersion, Version, Source,
+          Action, HashVerified, InstalledBy
