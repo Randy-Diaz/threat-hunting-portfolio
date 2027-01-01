@@ -1,0 +1,17 @@
+// =====================================================================
+// PURPOSE: See every command the backdoor launched on each host.
+// QUESTION: Which files were read, what persistence was set up, and
+//   what started the Python process in the first place?
+// WHAT TO LOOK FOR: env, cat of credential files, mkdir/systemctl, gzip/base64.
+// =====================================================================
+// Process events for this hunt
+DeviceProcessEvents_CL
+// Scope to this hunt's data only
+| where RunId == "is-214-20261024"
+// Only processes started by Python (the backdoor lives inside Python)
+| where InitiatingProcessFileName startswith "python"
+// Group by host, then in the order they happened
+| order by DeviceName asc, Timestamp asc
+// Who ran it, what ran, and the parent's command line
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine,
+          InitiatingProcessCommandLine

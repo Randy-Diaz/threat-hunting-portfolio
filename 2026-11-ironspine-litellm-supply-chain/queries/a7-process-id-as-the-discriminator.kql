@@ -1,0 +1,15 @@
+// =====================================================================
+// PURPOSE: Confirm the process ID separates exfiltration from proxy traffic.
+// QUESTION: Do PIDs 3061 and 3070 ever connect to a legitimate provider?
+// WHAT TO LOOK FOR: Only 198.51.100.44 (plus the DB) = clean discriminator.
+// =====================================================================
+// Network events for this hunt
+DeviceNetworkEvents_CL
+// Scope to this hunt's data only
+| where RunId == "is-214-20261024"
+// Only the production app server
+| where DeviceName == "nb-app01"
+// Only the two PIDs seen in the exfiltration traffic
+| where InitiatingProcessId in (3061, 3070)
+// Every destination those PIDs reached, with counts
+| summarize Connections = count() by InitiatingProcessId, RemoteIP, RemotePort

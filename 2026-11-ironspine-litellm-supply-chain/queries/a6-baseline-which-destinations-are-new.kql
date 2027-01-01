@@ -1,0 +1,22 @@
+// =====================================================================
+// PURPOSE: Test whether the flagged destination is legitimate LiteLLM traffic.
+// QUESTION: Did nb-app01 contact each public address before the backdoor ran?
+// WHAT TO LOOK FOR: Before = 0 and a few After = new behaviour.
+// =====================================================================
+// When the backdoor first ran on the production server
+let BackdoorStart = datetime(2026-10-24 14:26:43);
+// Network events for this hunt
+DeviceNetworkEvents_CL
+// Scope to this hunt's data only
+| where RunId == "is-214-20261024"
+// Only the production app server
+| where DeviceName == "nb-app01"
+// Public destinations only
+| where not(ipv4_is_private(RemoteIP))
+// Connections before vs after the backdoor, per destination
+| summarize Before = countif(Timestamp < BackdoorStart),
+            After = countif(Timestamp >= BackdoorStart),
+            First = min(Timestamp)
+    by RemoteIP
+// Destinations with no baseline history first
+| order by Before asc, First asc
